@@ -1,0 +1,1381 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Um convite romantico e interativo para montar um date.">
+    <meta name="theme-color" content="#e93f5f">
+    <title>Convite para um date</title>
+    <style>
+      :root {
+        --paper: #fff9ee;
+        --paper-strong: #fff2df;
+        --ink: #30231f;
+        --cherry: #e93f5f;
+        --rose: #ff8aa0;
+        --coral: #ff6f61;
+        --butter: #ffd86f;
+        --mint: #7ed9b5;
+        --sky: #9fd8ff;
+        --shadow: rgba(48, 35, 31, 0.18);
+        --soft-shadow: rgba(233, 63, 95, 0.2);
+        --radius: 8px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-height: 100%;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        overflow-x: hidden;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 18%, rgba(255, 216, 111, 0.55) 0 130px, transparent 131px),
+          radial-gradient(circle at 88% 12%, rgba(126, 217, 181, 0.42) 0 150px, transparent 151px),
+          radial-gradient(circle at 82% 82%, rgba(159, 216, 255, 0.46) 0 170px, transparent 171px),
+          linear-gradient(135deg, #fff8ef 0%, #ffe8e5 48%, #fff4c8 100%);
+        font-family: "Trebuchet MS", "Gill Sans", "Segoe UI", sans-serif;
+        letter-spacing: 0;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.35;
+        background-image:
+          linear-gradient(rgba(48, 35, 31, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(48, 35, 31, 0.06) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.2));
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+      }
+
+      .heart-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .page {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(230px, 310px) minmax(320px, 620px);
+        gap: 30px;
+        align-items: center;
+        justify-content: center;
+        width: min(1120px, 100%);
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 34px;
+      }
+
+      .ticket,
+      .invite {
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        background: rgba(255, 249, 238, 0.94);
+        box-shadow: 12px 12px 0 var(--shadow);
+        backdrop-filter: blur(8px);
+      }
+
+      .ticket {
+        position: relative;
+        align-self: stretch;
+        min-height: 500px;
+        padding: 24px 22px;
+        overflow: hidden;
+      }
+
+      .ticket::before,
+      .ticket::after {
+        content: "";
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        height: 2px;
+        background-image: linear-gradient(90deg, var(--ink) 0 8px, transparent 8px 16px);
+        opacity: 0.35;
+      }
+
+      .ticket::before {
+        top: 72px;
+      }
+
+      .ticket::after {
+        bottom: 86px;
+      }
+
+      .ticket-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+        padding: 7px 12px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: var(--butter);
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .ticket-label::before,
+      .ticket-label::after {
+        content: "";
+        display: block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--cherry);
+      }
+
+      .ticket h2 {
+        margin: 58px 0 10px;
+        font-family: "Palatino Linotype", Georgia, serif;
+        font-size: 2.05rem;
+        line-height: 1.05;
+      }
+
+      .ticket-note {
+        margin: 0 0 30px;
+        line-height: 1.55;
+        color: rgba(48, 35, 31, 0.72);
+      }
+
+      .summary-list {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+      }
+
+      .summary-row {
+        display: grid;
+        grid-template-columns: 26px 1fr;
+        gap: 10px;
+        align-items: start;
+        min-height: 42px;
+      }
+
+      .summary-dot {
+        width: 18px;
+        height: 18px;
+        margin-top: 3px;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--sky);
+        box-shadow: 3px 3px 0 rgba(48, 35, 31, 0.12);
+      }
+
+      .summary-row:nth-child(2) .summary-dot {
+        background: var(--rose);
+      }
+
+      .summary-row:nth-child(3) .summary-dot {
+        background: var(--mint);
+      }
+
+      .summary-row:nth-child(4) .summary-dot {
+        background: var(--butter);
+      }
+
+      .summary-row dt {
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: rgba(48, 35, 31, 0.56);
+      }
+
+      .summary-row dd {
+        margin: 2px 0 0;
+        font-weight: 800;
+        line-height: 1.35;
+      }
+
+      .sticker {
+        position: absolute;
+        right: 18px;
+        bottom: 22px;
+        width: 76px;
+        height: 76px;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--coral);
+        transform: rotate(9deg);
+        box-shadow: 8px 8px 0 rgba(48, 35, 31, 0.14);
+      }
+
+      .sticker::before,
+      .sticker::after {
+        content: "";
+        position: absolute;
+        background: var(--paper);
+      }
+
+      .sticker::before {
+        width: 36px;
+        height: 36px;
+        left: 20px;
+        top: 22px;
+        transform: rotate(-45deg);
+      }
+
+      .sticker::after {
+        width: 36px;
+        height: 36px;
+        left: 20px;
+        top: 14px;
+        border-radius: 50% 50% 0 0;
+        box-shadow: 0 16px 0 var(--paper);
+      }
+
+      .invite {
+        position: relative;
+        min-height: 620px;
+        padding: 28px;
+        overflow: visible;
+      }
+
+      .invite::before {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        z-index: -1;
+        border: 2px solid rgba(233, 63, 95, 0.28);
+        border-radius: var(--radius);
+        background:
+          linear-gradient(90deg, rgba(255, 138, 160, 0.2) 0 16px, transparent 16px 32px),
+          linear-gradient(0deg, rgba(126, 217, 181, 0.12), rgba(255, 216, 111, 0.1));
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 34px;
+      }
+
+      .mini-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 36px;
+        padding: 6px 10px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .mini-heart {
+        position: relative;
+        display: block;
+        width: 14px;
+        height: 14px;
+        transform: rotate(-45deg);
+        background: var(--cherry);
+      }
+
+      .mini-heart::before,
+      .mini-heart::after {
+        content: "";
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--cherry);
+      }
+
+      .mini-heart::before {
+        top: -7px;
+        left: 0;
+      }
+
+      .mini-heart::after {
+        top: 0;
+        left: 7px;
+      }
+
+      .progress-shell {
+        width: min(210px, 42%);
+        height: 14px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: #ffffff;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        display: block;
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--mint), var(--butter), var(--rose));
+        transition: width 260ms ease;
+      }
+
+      .screen {
+        display: none;
+      }
+
+      .screen.is-active {
+        display: block;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        margin: 0 0 16px;
+        padding: 6px 11px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: var(--mint);
+        font-size: 0.76rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 11ch;
+        margin: 0;
+        font-family: "Palatino Linotype", Georgia, serif;
+        font-size: 4rem;
+        line-height: 0.98;
+        letter-spacing: 0;
+      }
+
+      .question-title {
+        max-width: 16ch;
+        font-size: 3.15rem;
+      }
+
+      .lead {
+        max-width: 52ch;
+        margin: 22px 0 0;
+        color: rgba(48, 35, 31, 0.72);
+        font-size: 1.06rem;
+        line-height: 1.62;
+      }
+
+      .first-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: center;
+        min-height: 64px;
+        margin-top: 34px;
+      }
+
+      .runaway-zone {
+        position: relative;
+        align-items: flex-start;
+        width: min(100%, 500px);
+        min-height: 164px;
+        padding: 10px;
+        border: 2px dashed rgba(48, 35, 31, 0.24);
+        border-radius: var(--radius);
+        overflow: hidden;
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, 0.54), rgba(255, 242, 223, 0.78)),
+          repeating-linear-gradient(-45deg, rgba(233, 63, 95, 0.08) 0 9px, transparent 9px 18px);
+      }
+
+      .runaway-zone::after {
+        content: "";
+        position: absolute;
+        right: 18px;
+        bottom: 16px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--mint);
+        box-shadow:
+          -34px -12px 0 -5px var(--butter),
+          -64px 10px 0 -7px var(--rose),
+          18px -44px 0 -6px var(--sky);
+        opacity: 0.85;
+        pointer-events: none;
+      }
+
+      .btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        max-width: 100%;
+        padding: 13px 20px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        color: var(--ink);
+        background: #ffffff;
+        box-shadow: 5px 5px 0 rgba(48, 35, 31, 0.16);
+        font-weight: 900;
+        cursor: pointer;
+        transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+        user-select: none;
+      }
+
+      .btn:hover,
+      .btn:focus-visible {
+        transform: translate(-2px, -2px);
+        box-shadow: 8px 8px 0 rgba(48, 35, 31, 0.18);
+        outline: none;
+      }
+
+      .btn:active {
+        transform: translate(1px, 1px);
+        box-shadow: 3px 3px 0 rgba(48, 35, 31, 0.14);
+      }
+
+      .btn-primary {
+        background: var(--cherry);
+        color: #ffffff;
+      }
+
+      .btn-secondary {
+        background: #ffffff;
+      }
+
+      .btn-soft {
+        background: var(--paper-strong);
+      }
+
+      .no-btn {
+        --tilt: 0deg;
+        will-change: left, top, transform;
+        transition:
+          left 520ms cubic-bezier(0.16, 1, 0.3, 1),
+          top 520ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 260ms cubic-bezier(0.2, 0.85, 0.25, 1.25),
+          box-shadow 160ms ease,
+          background 160ms ease;
+      }
+
+      .no-btn.is-running {
+        position: absolute;
+        z-index: 4;
+        transform: rotate(var(--tilt));
+      }
+
+      .no-btn.is-running:hover,
+      .no-btn.is-running:focus-visible {
+        transform: rotate(var(--tilt)) translate(-1px, -1px);
+      }
+
+      .tease {
+        min-height: 25px;
+        margin: 22px 0 0;
+        color: rgba(48, 35, 31, 0.62);
+        font-weight: 800;
+      }
+
+      .options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 30px;
+      }
+
+      .option-btn {
+        display: grid;
+        grid-template-columns: 34px 1fr;
+        gap: 12px;
+        align-items: center;
+        min-height: 82px;
+        width: 100%;
+        padding: 15px;
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.82);
+        color: var(--ink);
+        text-align: left;
+        box-shadow: 5px 5px 0 rgba(48, 35, 31, 0.12);
+        cursor: pointer;
+        transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      }
+
+      .option-btn:hover,
+      .option-btn:focus-visible {
+        transform: translate(-2px, -2px);
+        box-shadow: 8px 8px 0 rgba(48, 35, 31, 0.14);
+        outline: none;
+      }
+
+      .option-btn.is-selected {
+        background: var(--butter);
+      }
+
+      .option-btn:nth-child(2).is-selected {
+        background: var(--rose);
+      }
+
+      .option-btn:nth-child(3).is-selected {
+        background: var(--mint);
+      }
+
+      .option-btn:nth-child(4).is-selected {
+        background: var(--sky);
+      }
+
+      .option-mark {
+        position: relative;
+        width: 30px;
+        height: 30px;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--paper);
+      }
+
+      .option-mark::before {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        border-radius: 50%;
+        background: var(--cherry);
+        transform: scale(0);
+        transition: transform 160ms ease;
+      }
+
+      .option-btn.is-selected .option-mark::before {
+        transform: scale(1);
+      }
+
+      .option-copy {
+        min-width: 0;
+        font-weight: 900;
+        line-height: 1.25;
+      }
+
+      .nav-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 28px;
+      }
+
+      .nav-actions .btn {
+        min-width: 128px;
+      }
+
+      .btn[disabled] {
+        cursor: not-allowed;
+        filter: grayscale(0.5);
+        opacity: 0.55;
+        transform: none;
+        box-shadow: 5px 5px 0 rgba(48, 35, 31, 0.12);
+      }
+
+      .final-panel {
+        display: grid;
+        gap: 20px;
+      }
+
+      .final-card {
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        background: #ffffff;
+        box-shadow: 7px 7px 0 var(--soft-shadow);
+        padding: 20px;
+      }
+
+      .final-card p {
+        margin: 0;
+        font-size: 1.08rem;
+        line-height: 1.65;
+      }
+
+      .final-line {
+        display: block;
+        margin-top: 10px;
+        font-weight: 900;
+      }
+
+      .copied {
+        min-height: 24px;
+        color: var(--cherry);
+        font-weight: 900;
+      }
+
+      .petals {
+        position: absolute;
+        right: -22px;
+        top: -24px;
+        width: 106px;
+        height: 106px;
+        pointer-events: none;
+      }
+
+      .petals span {
+        position: absolute;
+        left: 42px;
+        top: 42px;
+        width: 26px;
+        height: 38px;
+        border: 2px solid var(--ink);
+        border-radius: 999px 999px 4px 4px;
+        background: var(--rose);
+        transform-origin: 12px 42px;
+      }
+
+      .petals span:nth-child(1) {
+        transform: rotate(0deg) translateY(-34px);
+        background: var(--rose);
+      }
+
+      .petals span:nth-child(2) {
+        transform: rotate(72deg) translateY(-34px);
+        background: var(--butter);
+      }
+
+      .petals span:nth-child(3) {
+        transform: rotate(144deg) translateY(-34px);
+        background: var(--mint);
+      }
+
+      .petals span:nth-child(4) {
+        transform: rotate(216deg) translateY(-34px);
+        background: var(--sky);
+      }
+
+      .petals span:nth-child(5) {
+        transform: rotate(288deg) translateY(-34px);
+        background: var(--coral);
+      }
+
+      .petals::after {
+        content: "";
+        position: absolute;
+        left: 43px;
+        top: 43px;
+        width: 24px;
+        height: 24px;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--butter);
+      }
+
+      @media (max-width: 900px) {
+        .page {
+          grid-template-columns: minmax(0, 620px);
+          align-content: start;
+          padding: 24px;
+        }
+
+        .ticket {
+          order: 2;
+          min-height: auto;
+        }
+
+        .invite {
+          min-height: 590px;
+        }
+
+        h1 {
+          max-width: 12ch;
+          font-size: 3.15rem;
+        }
+
+        .question-title {
+          max-width: 14ch;
+          font-size: 2.55rem;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .page {
+          padding: 14px;
+        }
+
+        .invite {
+          min-height: 600px;
+          padding: 22px 18px;
+        }
+
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+          margin-bottom: 24px;
+        }
+
+        .progress-shell {
+          width: 100%;
+        }
+
+        h1 {
+          font-size: 2.55rem;
+        }
+
+        .question-title {
+          font-size: 2.15rem;
+        }
+
+        .lead {
+          font-size: 1rem;
+        }
+
+        .runaway-zone {
+          min-height: 150px;
+        }
+
+        .options {
+          grid-template-columns: 1fr;
+        }
+
+        .nav-actions {
+          flex-direction: column-reverse;
+        }
+
+        .nav-actions .btn {
+          width: 100%;
+        }
+
+        .petals {
+          right: -30px;
+          top: -30px;
+          transform: scale(0.82);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 1ms !important;
+          scroll-behavior: auto !important;
+          transition-duration: 1ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas class="heart-canvas" id="heartCanvas" aria-hidden="true"></canvas>
+
+    <div class="page">
+      <aside class="ticket" aria-label="Resumo do date">
+        <span class="ticket-label">f&aacute;brica do date</span>
+        <h2>Plano secreto</h2>
+        <p class="ticket-note">Um convite oficial, altamente rom&acirc;ntico, ligeiramente dram&aacute;tico e aprovado por cora&ccedil;&otilde;es.</p>
+
+        <dl class="summary-list">
+          <div class="summary-row">
+            <span class="summary-dot" aria-hidden="true"></span>
+            <div>
+              <dt>Vibe</dt>
+              <dd id="summaryVibe">Por escolher</dd>
+            </div>
+          </div>
+          <div class="summary-row">
+            <span class="summary-dot" aria-hidden="true"></span>
+            <div>
+              <dt>Comida</dt>
+              <dd id="summaryFood">Por escolher</dd>
+            </div>
+          </div>
+          <div class="summary-row">
+            <span class="summary-dot" aria-hidden="true"></span>
+            <div>
+              <dt>Quando</dt>
+              <dd id="summaryWhen">Por escolher</dd>
+            </div>
+          </div>
+          <div class="summary-row">
+            <span class="summary-dot" aria-hidden="true"></span>
+            <div>
+              <dt>Mimo</dt>
+              <dd id="summaryTreat">Por escolher</dd>
+            </div>
+          </div>
+        </dl>
+
+        <div class="sticker" aria-hidden="true"></div>
+      </aside>
+
+      <main class="invite" id="inviteCard">
+        <div class="petals" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <div class="topbar">
+          <span class="mini-brand"><span class="mini-heart" aria-hidden="true"></span> convite</span>
+          <div class="progress-shell" aria-label="Progresso">
+            <span class="progress-fill" id="progressFill"></span>
+          </div>
+        </div>
+
+        <section class="screen is-active" id="introScreen">
+          <p class="eyebrow">Pergunta muito seria</p>
+          <h1>Gostas de mim e queres sair comigo?</h1>
+          <p class="lead">A tua resposta vai desbloquear uma miss&atilde;o important&iacute;ssima: montar o nosso date perfeito.</p>
+
+          <div class="first-actions runaway-zone" id="runawayZone">
+            <button class="btn btn-primary" id="yesBtn" type="button">Sim, quero</button>
+            <button class="btn btn-secondary no-btn" id="noBtn" type="button">N&atilde;o</button>
+          </div>
+          <p class="tease" id="teaseText">H&aacute; respostas que sabem fugir.</p>
+        </section>
+
+        <section class="screen" id="questionScreen" aria-live="polite">
+          <p class="eyebrow" id="questionStep">Passo 1</p>
+          <h1 class="question-title" id="questionTitle"></h1>
+          <p class="lead" id="questionLead"></p>
+          <div class="options" id="options"></div>
+          <div class="nav-actions">
+            <button class="btn btn-soft" id="backBtn" type="button">Voltar</button>
+            <button class="btn btn-primary" id="nextBtn" type="button" disabled>Pr&oacute;ximo</button>
+          </div>
+        </section>
+
+        <section class="screen" id="finalScreen" aria-live="polite">
+          <div class="final-panel">
+            <div>
+              <p class="eyebrow">Convite aceite</p>
+              <h1 class="question-title">Temos date.</h1>
+            </div>
+            <div class="final-card">
+              <p id="finalText"></p>
+            </div>
+            <div class="first-actions">
+              <button class="btn btn-primary" id="copyBtn" type="button">Copiar convite</button>
+              <button class="btn btn-soft" id="restartBtn" type="button">Recome&ccedil;ar</button>
+            </div>
+            <p class="copied" id="copiedText"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const yesBtn = document.querySelector("#yesBtn");
+      const noBtn = document.querySelector("#noBtn");
+      const runawayZone = document.querySelector("#runawayZone");
+      const teaseText = document.querySelector("#teaseText");
+      const introScreen = document.querySelector("#introScreen");
+      const questionScreen = document.querySelector("#questionScreen");
+      const finalScreen = document.querySelector("#finalScreen");
+      const questionStep = document.querySelector("#questionStep");
+      const questionTitle = document.querySelector("#questionTitle");
+      const questionLead = document.querySelector("#questionLead");
+      const optionsWrap = document.querySelector("#options");
+      const progressFill = document.querySelector("#progressFill");
+      const backBtn = document.querySelector("#backBtn");
+      const nextBtn = document.querySelector("#nextBtn");
+      const finalText = document.querySelector("#finalText");
+      const copyBtn = document.querySelector("#copyBtn");
+      const restartBtn = document.querySelector("#restartBtn");
+      const copiedText = document.querySelector("#copiedText");
+      const summaries = {
+        vibe: document.querySelector("#summaryVibe"),
+        food: document.querySelector("#summaryFood"),
+        when: document.querySelector("#summaryWhen"),
+        treat: document.querySelector("#summaryTreat")
+      };
+
+      const questions = [
+        {
+          id: "vibe",
+          title: "Que tipo de date queres?",
+          lead: "Escolhe a energia. Eu trato do ar muito apaixonado.",
+          options: [
+            "Jantar bonito",
+            "Cinema com m\u00e3os dadas",
+            "Piquenique doce",
+            "Passeio ao p\u00f4r-do-sol"
+          ]
+        },
+        {
+          id: "food",
+          title: "O que n\u00e3o pode faltar?",
+          lead: "Prometo levar isto com a seriedade que a comida merece.",
+          options: [
+            "Pizza e risos",
+            "Sushi elegante",
+            "Docinhos para dividir",
+            "Tu escolhes e eu trato"
+          ]
+        },
+        {
+          id: "when",
+          title: "Quando vamos?",
+          lead: "Agenda oficial de casal bonito, vers\u00e3o beta.",
+          options: [
+            "Sexta \u00e0 noite",
+            "S\u00e1bado com calma",
+            "Domingo fofinho",
+            "Surpresa combinada"
+          ]
+        },
+        {
+          id: "treat",
+          title: "N\u00edvel de mimo?",
+          lead: "A resposta certa aqui \u00e9 qualquer uma. Tecnicamente, todas.",
+          options: [
+            "Flores",
+            "Playlist feita por mim",
+            "Fotinhas nossas",
+            "Tudo junto, sem vergonha"
+          ]
+        }
+      ];
+
+      const state = {};
+      let currentQuestion = 0;
+      let noEscapes = 0;
+      let finalInvite = "";
+      let noButtonIsPlaced = false;
+      const RUNAWAY_MARGIN = 22;
+
+      function showScreen(screen) {
+        [introScreen, questionScreen, finalScreen].forEach((item) => {
+          item.classList.toggle("is-active", item === screen);
+        });
+      }
+
+      function updateProgress() {
+        if (finalScreen.classList.contains("is-active")) {
+          progressFill.style.width = "100%";
+          return;
+        }
+
+        if (questionScreen.classList.contains("is-active")) {
+          const progress = ((currentQuestion + 1) / (questions.length + 1)) * 100;
+          progressFill.style.width = `${progress}%`;
+          return;
+        }
+
+        progressFill.style.width = "0%";
+      }
+
+      function updateSummary() {
+        Object.keys(summaries).forEach((key) => {
+          summaries[key].textContent = state[key] || "Por escolher";
+        });
+      }
+
+      function renderQuestion() {
+        const question = questions[currentQuestion];
+        const selected = state[question.id];
+
+        questionStep.textContent = `Passo ${currentQuestion + 1} de ${questions.length}`;
+        questionTitle.textContent = question.title;
+        questionLead.textContent = question.lead;
+        optionsWrap.innerHTML = "";
+
+        question.options.forEach((option) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "option-btn";
+          button.setAttribute("aria-pressed", selected === option ? "true" : "false");
+          if (selected === option) {
+            button.classList.add("is-selected");
+          }
+
+          const mark = document.createElement("span");
+          mark.className = "option-mark";
+          mark.setAttribute("aria-hidden", "true");
+
+          const copy = document.createElement("span");
+          copy.className = "option-copy";
+          copy.textContent = option;
+
+          button.append(mark, copy);
+          button.addEventListener("click", () => {
+            state[question.id] = option;
+            renderQuestion();
+            updateSummary();
+          });
+
+          optionsWrap.append(button);
+        });
+
+        backBtn.style.visibility = currentQuestion === 0 ? "hidden" : "visible";
+        nextBtn.disabled = !selected;
+        nextBtn.textContent = currentQuestion === questions.length - 1 ? "Finalizar" : "Pr\u00f3ximo";
+        updateProgress();
+      }
+
+      function startQuestions() {
+        resetNoButton();
+        showScreen(questionScreen);
+        currentQuestion = 0;
+        renderQuestion();
+      }
+
+      function finishInvite() {
+        showScreen(finalScreen);
+        updateProgress();
+
+        finalInvite = [
+          "Convite oficial para um date:",
+          `Vibe: ${state.vibe}`,
+          `Comida: ${state.food}`,
+          `Quando: ${state.when}`,
+          `Mimo: ${state.treat}`,
+          "Estado: aceite com sucesso."
+        ].join("\n");
+
+        finalText.innerHTML = `
+          Ficou decidido: vamos de <strong>${state.vibe}</strong>, com <strong>${state.food}</strong>,
+          em modo <strong>${state.when}</strong>.
+          <span class="final-line">Extra obrigat\u00f3rio: ${state.treat}.</span>
+          <span class="final-line">Eu levo o charme duvidoso, tu levas esse sorriso.</span>
+        `;
+
+        copiedText.textContent = "";
+        burstHearts();
+      }
+
+      function nextQuestion() {
+        const question = questions[currentQuestion];
+        if (!state[question.id]) return;
+
+        if (currentQuestion === questions.length - 1) {
+          finishInvite();
+          return;
+        }
+
+        currentQuestion += 1;
+        renderQuestion();
+      }
+
+      function previousQuestion() {
+        if (currentQuestion === 0) return;
+        currentQuestion -= 1;
+        renderQuestion();
+      }
+
+      function clamp(value, min, max) {
+        return Math.min(Math.max(value, min), max);
+      }
+
+      function getNoButtonPosition() {
+        const zoneRect = runawayZone.getBoundingClientRect();
+        const buttonRect = noBtn.getBoundingClientRect();
+        return {
+          left: buttonRect.left - zoneRect.left,
+          top: buttonRect.top - zoneRect.top,
+          width: buttonRect.width,
+          height: buttonRect.height,
+          zoneWidth: zoneRect.width,
+          zoneHeight: zoneRect.height
+        };
+      }
+
+      function placeNoButtonInsideZone() {
+        if (noButtonIsPlaced) return;
+
+        const position = getNoButtonPosition();
+        const margin = RUNAWAY_MARGIN;
+        const maxLeft = Math.max(margin, position.zoneWidth - position.width - margin);
+        const maxTop = Math.max(margin, position.zoneHeight - position.height - margin);
+        const left = clamp(position.left, margin, maxLeft);
+        const top = clamp(position.top, margin, maxTop);
+
+        noBtn.style.left = `${left}px`;
+        noBtn.style.top = `${top}px`;
+        noBtn.classList.add("is-running");
+        noButtonIsPlaced = true;
+        noBtn.offsetWidth;
+      }
+
+      function moveNoButton(event) {
+        noEscapes += 1;
+        placeNoButtonInsideZone();
+
+        const margin = RUNAWAY_MARGIN;
+        const zoneRect = runawayZone.getBoundingClientRect();
+        const buttonRect = noBtn.getBoundingClientRect();
+        const maxLeft = Math.max(margin, zoneRect.width - buttonRect.width - margin);
+        const maxTop = Math.max(margin, zoneRect.height - buttonRect.height - margin);
+        const currentLeft = parseFloat(noBtn.style.left) || 0;
+        const currentTop = parseFloat(noBtn.style.top) || 0;
+        const pointerX = event && Number.isFinite(event.clientX)
+          ? event.clientX - zoneRect.left
+          : zoneRect.width / 2;
+        const pointerY = event && Number.isFinite(event.clientY)
+          ? event.clientY - zoneRect.top
+          : zoneRect.height / 2;
+        const centerX = currentLeft + buttonRect.width / 2;
+        const centerY = currentTop + buttonRect.height / 2;
+        const rawAngle = Math.atan2(centerY - pointerY, centerX - pointerX);
+        const angle = Number.isFinite(rawAngle) ? rawAngle : Math.random() * Math.PI * 2;
+        const step = Math.min(Math.max(zoneRect.width, zoneRect.height) * 0.38, 210);
+        let left = centerX + Math.cos(angle) * step + (Math.random() - 0.5) * 82 - buttonRect.width / 2;
+        let top = centerY + Math.sin(angle) * step + (Math.random() - 0.5) * 64 - buttonRect.height / 2;
+
+        left = clamp(left, margin, maxLeft);
+        top = clamp(top, margin, maxTop);
+
+        for (let attempt = 0; attempt < 14; attempt += 1) {
+          const candidateLeft = margin + Math.random() * Math.max(1, maxLeft - margin);
+          const candidateTop = margin + Math.random() * Math.max(1, maxTop - margin);
+          const candidateCenterX = candidateLeft + buttonRect.width / 2;
+          const candidateCenterY = candidateTop + buttonRect.height / 2;
+          const currentDistance = Math.hypot(left + buttonRect.width / 2 - pointerX, top + buttonRect.height / 2 - pointerY);
+          const candidateDistance = Math.hypot(candidateCenterX - pointerX, candidateCenterY - pointerY);
+
+          if (candidateDistance > currentDistance && candidateDistance > 120) {
+            left = candidateLeft;
+            top = candidateTop;
+            break;
+          }
+        }
+
+        noBtn.style.left = `${clamp(left, margin, maxLeft)}px`;
+        noBtn.style.top = `${clamp(top, margin, maxTop)}px`;
+        noBtn.style.setProperty("--tilt", `${Math.round(-4 + Math.random() * 8)}deg`);
+        noBtn.textContent = ["Nop", "Fugi", "Nem pensar", "Quase"][noEscapes % 4];
+        teaseText.textContent = [
+          "Esse bot\u00e3o tem instinto de sobreviv\u00eancia.",
+          "Ele ouviu a pergunta e entrou em modo atleta.",
+          "Parece que o universo est\u00e1 a votar Sim.",
+          "Talvez o Sim esteja mais quietinho."
+        ][noEscapes % 4];
+      }
+
+      function keepNoButtonInsideZone() {
+        if (!noButtonIsPlaced) return;
+
+        const position = getNoButtonPosition();
+        const margin = RUNAWAY_MARGIN;
+        const maxLeft = Math.max(margin, position.zoneWidth - position.width - margin);
+        const maxTop = Math.max(margin, position.zoneHeight - position.height - margin);
+        const left = clamp(parseFloat(noBtn.style.left) || position.left, margin, maxLeft);
+        const top = clamp(parseFloat(noBtn.style.top) || position.top, margin, maxTop);
+
+        noBtn.style.left = `${left}px`;
+        noBtn.style.top = `${top}px`;
+      }
+
+      function resetNoButton() {
+        noButtonIsPlaced = false;
+        noBtn.classList.remove("is-running");
+        noBtn.removeAttribute("style");
+      }
+
+
+      function copyInvite() {
+        const fallbackCopy = () => {
+          const area = document.createElement("textarea");
+          area.value = finalInvite;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.left = "-999px";
+          document.body.append(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(finalInvite).then(() => {
+            copiedText.textContent = "Copiado. Agora \u00e9 s\u00f3 mandar com ar misterioso.";
+          }).catch(() => {
+            fallbackCopy();
+            copiedText.textContent = "Copiado. Agora \u00e9 s\u00f3 mandar com ar misterioso.";
+          });
+          return;
+        }
+
+        fallbackCopy();
+        copiedText.textContent = "Copiado. Agora \u00e9 s\u00f3 mandar com ar misterioso.";
+      }
+
+      function restart() {
+        Object.keys(state).forEach((key) => delete state[key]);
+        currentQuestion = 0;
+        noEscapes = 0;
+        resetNoButton();
+        noBtn.textContent = "N\u00e3o";
+        teaseText.textContent = "H\u00e1 respostas que sabem fugir.";
+        updateSummary();
+        showScreen(introScreen);
+        updateProgress();
+      }
+
+      yesBtn.addEventListener("click", startQuestions);
+      nextBtn.addEventListener("click", nextQuestion);
+      backBtn.addEventListener("click", previousQuestion);
+      copyBtn.addEventListener("click", copyInvite);
+      restartBtn.addEventListener("click", restart);
+
+      ["pointerenter", "focus"].forEach((eventName) => {
+        noBtn.addEventListener(eventName, moveNoButton);
+      });
+
+      ["pointerdown", "click"].forEach((eventName) => {
+        noBtn.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          moveNoButton(event);
+        }, { passive: false });
+      });
+
+      document.addEventListener("pointermove", (event) => {
+        if (!noBtn.classList.contains("is-running")) return;
+        const rect = noBtn.getBoundingClientRect();
+        const zoneRect = runawayZone.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const pointerIsInZone = event.clientX >= zoneRect.left
+          && event.clientX <= zoneRect.right
+          && event.clientY >= zoneRect.top
+          && event.clientY <= zoneRect.bottom;
+
+        if (pointerIsInZone && Math.hypot(centerX - event.clientX, centerY - event.clientY) < 128) {
+          moveNoButton(event);
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        keepNoButtonInsideZone();
+      });
+
+      const canvas = document.querySelector("#heartCanvas");
+      const ctx = canvas.getContext("2d");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const colors = ["#e93f5f", "#ff8aa0", "#ff6f61", "#ffd86f", "#7ed9b5", "#9fd8ff"];
+      let particles = [];
+      let burstParticles = [];
+      let lastFrame = 0;
+
+      function resizeCanvas() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * ratio);
+        canvas.height = Math.floor(window.innerHeight * ratio);
+        canvas.style.width = `${window.innerWidth}px`;
+        canvas.style.height = `${window.innerHeight}px`;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+
+      function createParticle(forceTop) {
+        return {
+          x: Math.random() * window.innerWidth,
+          y: forceTop ? -40 - Math.random() * 120 : Math.random() * window.innerHeight,
+          size: 8 + Math.random() * 14,
+          speed: 10 + Math.random() * 24,
+          drift: -12 + Math.random() * 24,
+          rotation: Math.random() * Math.PI * 2,
+          spin: -0.45 + Math.random() * 0.9,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 0.2 + Math.random() * 0.32
+        };
+      }
+
+      function drawHeart(x, y, size, rotation, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.scale(size / 28, size / 28);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, 10);
+        ctx.bezierCurveTo(-18, -4, -10, -20, 0, -10);
+        ctx.bezierCurveTo(10, -20, 18, -4, 0, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawStaticBackdrop() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        particles.forEach((particle) => {
+          drawHeart(particle.x, particle.y, particle.size, particle.rotation, particle.color, particle.alpha);
+        });
+      }
+
+      function animate(timestamp) {
+        const delta = Math.min((timestamp - lastFrame) / 1000 || 0, 0.05);
+        lastFrame = timestamp;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        particles.forEach((particle) => {
+          particle.y += particle.speed * delta;
+          particle.x += particle.drift * delta;
+          particle.rotation += particle.spin * delta;
+          if (particle.y > window.innerHeight + 50) {
+            Object.assign(particle, createParticle(true));
+          }
+          drawHeart(particle.x, particle.y, particle.size, particle.rotation, particle.color, particle.alpha);
+        });
+
+        burstParticles = burstParticles.filter((particle) => particle.life > 0);
+        burstParticles.forEach((particle) => {
+          particle.life -= delta;
+          particle.x += particle.vx * delta;
+          particle.y += particle.vy * delta;
+          particle.vy += 68 * delta;
+          particle.rotation += particle.spin * delta;
+          drawHeart(particle.x, particle.y, particle.size, particle.rotation, particle.color, Math.max(particle.life, 0));
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      function burstHearts() {
+        const rect = document.querySelector("#inviteCard").getBoundingClientRect();
+        const originX = rect.left + rect.width / 2;
+        const originY = rect.top + rect.height * 0.26;
+        for (let i = 0; i < 34; i += 1) {
+          const angle = Math.random() * Math.PI * 2;
+          const power = 90 + Math.random() * 180;
+          burstParticles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * power,
+            vy: Math.sin(angle) * power - 80,
+            size: 8 + Math.random() * 16,
+            rotation: Math.random() * Math.PI * 2,
+            spin: -2 + Math.random() * 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 0.75 + Math.random() * 0.55
+          });
+        }
+      }
+
+      function initCanvas() {
+        resizeCanvas();
+        particles = Array.from({ length: 34 }, () => createParticle(false));
+        if (reducedMotion) {
+          drawStaticBackdrop();
+          return;
+        }
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        if (reducedMotion) drawStaticBackdrop();
+      });
+
+      updateSummary();
+      updateProgress();
+      initCanvas();
+    </script>
+  </body>
+</html>
